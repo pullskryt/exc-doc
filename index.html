@@ -393,7 +393,7 @@ footer a { color: var(--accent); text-decoration: none; }
   <section class="hero reveal">
     <div class="hero-badge glass">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      ExteraGram Plugin SDK
+      ExteraGram Plugins
     </div>
     <h1>UI-компоненты<br>для <span>ExteraGram</span></h1>
     <p class="hero-sub">Готовые блоки для быстрой сборки красивых настроек плагинов. Никаких Android View вручную.</p>
@@ -797,7 +797,7 @@ __app_version__ = <span class="st">">=12.5.1"</span>
   </section>
 
   <footer>
-    Сделано с ♥ для <a href="#">ExteraGram Plugins</a> · ExComponents v1.0.0
+    Сделано с ♥ для ExteraGram Plugins <a href="https://web.telegram.org/k/#@plugns1m"> by S1mclick</a> · ExComponents v1.0.0
   </footer>
 </div>
 
@@ -814,7 +814,7 @@ btn.addEventListener('click', () => {
   localStorage.setItem('theme', next);
 });
 
-// Copy code
+
 function copyCode(btn) {
   const pre = btn.nextElementSibling;
   navigator.clipboard.writeText(pre.innerText).then(() => {
@@ -823,13 +823,13 @@ function copyCode(btn) {
   });
 }
 
-// Scroll reveal
+
 const observer = new IntersectionObserver(entries => {
   entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
 }, { threshold: 0.08 });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-// Smooth scroll
+
 document.querySelectorAll('a[href^="#"]').forEach(a => {
   a.addEventListener('click', e => {
     e.preventDefault();
