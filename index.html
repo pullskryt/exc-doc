@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExComponents — документация</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f0f5;
+  --bg2: #e8e8f0;
+  --glass: rgba(255,255,255,0.55);
+  --glass2: rgba(255,255,255,0.35);
+  --glass-border: rgba(255,255,255,0.8);
+  --glass-shadow: rgba(120,100,200,0.12);
+  --text: #1a1428;
+  --text2: #6b6080;
+  --accent: #7c5cff;
+  --accent2: #a97cff;
+  --success: #3ccb7f;
+  --danger: #ff5c6c;
+  --code-bg: rgba(124,92,255,0.08);
+  --blur: 24px;
+  --radius: 24px;
+  --transition: 0.4s cubic-bezier(0.23,1,0.32,1);
+}
+[data-theme="dark"] {
+  --bg: #0e0a1a;
+  --bg2: #150f28;
+  --glass: rgba(30,18,60,0.6);
+  --glass2: rgba(30,18,60,0.4);
+  --glass-border: rgba(140,100,255,0.2);
+  --glass-shadow: rgba(124,92,255,0.18);
+  --text: #f0eaff;
+  --text2: #9b8ec4;
+  --accent: #a97cff;
+  --accent2: #7c5cff;
+  --code-bg: rgba(169,124,255,0.1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+  overflow-x: hidden;
+}
+
+/* ── Background orbs ── */
+.orbs {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+  transition: opacity var(--transition);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.orb1 { width: 600px; height: 600px; top: -150px; left: -100px; background: radial-gradient(circle, #a97cff, #7c5cff); animation-delay: 0s; }
+.orb2 { width: 500px; height: 500px; bottom: -100px; right: -80px; background: radial-gradient(circle, #3ccb7f, #7c5cff); animation-delay: -6s; }
+.orb3 { width: 350px; height: 350px; top: 40%; left: 45%; background: radial-gradient(circle, #ff5c6c44, #a97cff); animation-delay: -12s; }
+[data-theme="dark"] .orb { opacity: 0.3; }
+@keyframes drift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(40px,30px) scale(1.08); }
+}
+
+/* ── Layout ── */
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px 120px;
+}
+
+/* ── Glass mixin ── */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--blur)) saturate(1.6);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.6);
+  box-shadow: 0 8px 40px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.5);
+  transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+[data-theme="dark"] .glass {
+  box-shadow: 0 8px 40px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+/* ── Theme toggle ── */
+.theme-btn {
+  position: fixed;
+  top: 24px; right: 24px;
+  z-index: 100;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), background var(--transition), border-color var(--transition);
+}
+.theme-btn:hover { transform: scale(1.12) rotate(15deg); }
+.theme-btn svg { width: 22px; height: 22px; }
+.icon-sun, .icon-moon { transition: opacity 0.3s, transform 0.3s; position: absolute; }
+[data-theme="light"] .icon-moon { opacity: 0; transform: scale(0.5) rotate(90deg); }
+[data-theme="light"] .icon-sun  { opacity: 1; transform: scale(1) rotate(0deg); }
+[data-theme="dark"]  .icon-sun  { opacity: 0; transform: scale(0.5) rotate(-90deg); }
+[data-theme="dark"]  .icon-moon { opacity: 1; transform: scale(1) rotate(0deg); }
+
+/* ── Nav ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 90;
+  padding: 0 24px;
+}
+.nav-inner {
+  max-width: 1000px; margin: 0 auto;
+  display: flex; align-items: center; gap: 32px;
+  padding: 14px 28px;
+  margin-top: 16px;
+  border-radius: 100px;
+}
+.nav-logo {
+  font-weight: 800; font-size: 1.1rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+  margin-right: auto;
+}
+.nav-link {
+  font-size: 0.88rem; font-weight: 500;
+  color: var(--text2);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-link:hover { color: var(--accent); }
+
+/* ── Hero ── */
+.hero {
+  padding: 160px 0 80px;
+  text-align: center;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-size: 0.78rem; font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 28px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.hero-badge svg { width: 14px; height: 14px; }
+.hero h1 {
+  font-size: clamp(2.8rem, 7vw, 5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin-bottom: 20px;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, #ff5c6c 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 1.15rem;
+  color: var(--text2);
+  max-width: 520px; margin: 0 auto 40px;
+  line-height: 1.65;
+  font-weight: 400;
+}
+.hero-code {
+  display: inline-block;
+  padding: 14px 28px;
+  border-radius: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.92rem;
+  color: var(--accent);
+  letter-spacing: 0.01em;
+}
+
+/* ── Section titles ── */
+.section { margin: 80px 0 0; }
+.section-label {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.section-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(to right, var(--accent), transparent);
+  opacity: 0.3;
+}
+.section h2 {
+  font-size: 1.9rem; font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+.section p {
+  color: var(--text2); line-height: 1.7;
+  font-weight: 400; font-size: 1rem;
+  margin-bottom: 32px;
+}
+
+/* ── Cards grid ── */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 16px; }
+.card {
+  border-radius: var(--radius);
+  padding: 28px;
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s;
+  cursor: default;
+}
+.card:hover { transform: translateY(-4px) scale(1.01); }
+.card-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+.card-icon svg { width: 22px; height: 22px; color: #fff; }
+.card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+.card p { font-size: 0.88rem; color: var(--text2); line-height: 1.6; font-weight: 400; }
+
+/* ── Component reference ── */
+.comp-list { display: flex; flex-direction: column; gap: 12px; }
+.comp-item {
+  border-radius: 18px;
+  padding: 20px 24px;
+  display: flex; align-items: flex-start; gap: 18px;
+  transition: transform 0.2s;
+}
+.comp-item:hover { transform: translateX(4px); }
+.comp-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 6px; flex-shrink: 0;
+  box-shadow: 0 0 12px var(--accent);
+}
+.comp-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95rem; font-weight: 500;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.comp-desc { font-size: 0.87rem; color: var(--text2); line-height: 1.55; font-weight: 400; }
+.comp-params { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.param {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  padding: 2px 10px;
+  border-radius: 100px;
+  background: var(--code-bg);
+  color: var(--accent2);
+}
+
+/* ── Code blocks ── */
+.code-block {
+  border-radius: 18px;
+  padding: 24px 28px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.8;
+  overflow-x: auto;
+  position: relative;
+}
+.code-block pre { color: var(--text); }
+.kw  { color: var(--accent); font-weight: 500; }
+.fn  { color: var(--accent2); }
+.st  { color: var(--success); }
+.cm  { color: var(--text2); font-style: italic; }
+.copy-btn {
+  position: absolute; top: 14px; right: 14px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: none; cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.75rem; font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.copy-btn:hover { opacity: 0.85; transform: scale(0.97); }
+
+/* ── Theme table ── */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px,1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.theme-swatch {
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.swatch-color {
+  width: 28px; height: 28px; border-radius: 8px;
+  border: 2px solid rgba(255,255,255,0.3);
+}
+.swatch-name { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--accent); }
+.swatch-key  { font-size: 0.75rem; color: var(--text2); font-weight: 400; }
+
+/* ── Quick start steps ── */
+.steps { display: flex; flex-direction: column; gap: 0; }
+.step {
+  display: flex; gap: 20px;
+  position: relative;
+  padding-bottom: 32px;
+}
+.step:last-child { padding-bottom: 0; }
+.step-num-wrap { display: flex; flex-direction: column; align-items: center; }
+.step-num {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; font-weight: 800; font-size: 0.9rem;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.step-line {
+  flex: 1; width: 2px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  opacity: 0.25; margin-top: 6px;
+}
+.step:last-child .step-line { display: none; }
+.step-body { padding-top: 8px; }
+.step-body h4 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+.step-body p  { font-size: 0.88rem; color: var(--text2); line-height: 1.6; font-weight: 400; }
+
+/* ── Footer ── */
+footer {
+  margin-top: 100px;
+  text-align: center;
+  padding: 40px 0 20px;
+  font-size: 0.85rem;
+  color: var(--text2);
+  font-weight: 400;
+}
+footer a { color: var(--accent); text-decoration: none; }
+
+/* ── Scroll reveal ── */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<div class="orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- Theme toggle -->
+<button class="theme-btn glass" id="themeBtn" title="Сменить тему">
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
+    <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+    <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+  </svg>
+</button>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-inner glass">
+    <span class="nav-logo">ExComponents</span>
+    <a class="nav-link" href="#quickstart">Старт</a>
+    <a class="nav-link" href="#components">Компоненты</a>
+    <a class="nav-link" href="#theme">Тема</a>
+    <a class="nav-link" href="#utils">Утилиты</a>
+    <a class="nav-link" href="#example">Пример</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- Hero -->
+  <section class="hero reveal">
+    <div class="hero-badge glass">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      ExteraGram Plugin SDK
+    </div>
+    <h1>UI-компоненты<br>для <span>ExteraGram</span></h1>
+    <p class="hero-sub">Готовые блоки для быстрой сборки красивых настроек плагинов. Никаких Android View вручную.</p>
+    <div class="hero-code glass">from excomponents_lib import EXScreen, Theme, EXBanner</div>
+  </section>
+
+  <!-- Quickstart -->
+  <section class="section reveal" id="quickstart">
+    <div class="section-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Быстрый старт
+    </div>
+    <h2>С нуля за три шага</h2>
+    <p>Установи библиотеку и используй компоненты в своём плагине.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">1</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <h4>Загрузи excomponents_lib.py</h4>
+          <p>Скачай плагин <code>ExComponents</code> в ExteraGram → Плагины. Он должен загрузиться первым — это библиотека, не плагин.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">2</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <h4>Импортируй нужные компоненты</h4>
+          <p>В начале своего плагина добавь импорт нужных классов из библиотеки.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">3</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <h4>Собери экран через EXScreen</h4>
+          <p>Создай <code>EXScreen</code>, добавляй компоненты через <code>.add()</code> или <code>.section()</code>, верни <code>.as_settings()</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal example -->
+  <div class="section reveal">
+    <div class="code-block glass">
+      <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
+      <pre><span class="cm"># coding: utf-8</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">from</span> base_plugin <span class="kw">import</span> BasePlugin
+<span class="kw">from</span> excomponents_lib <span class="kw">import</span> Theme, EXScreen, EXBanner, EXMetric, EXSection
+
+__id__ = <span class="st">"my_plugin"</span>
+__name__ = <span class="st">"My Plugin"</span>
+__app_version__ = <span class="st">">=12.5.1"</span>
+
+<span class="kw">class</span> <span class="fn">Plugin</span>(BasePlugin):
+    <span class="kw">def</span> <span class="fn">create_settings</span>(self):
+        t = <span class="fn">Theme</span>(accent=<span class="st">"#7C5CFF"</span>)
+        screen = <span class="fn">EXScreen</span>(<span class="st">"Мой плагин"</span>, theme=t)
+        screen.add(<span class="fn">EXBanner</span>(<span class="st">"Привет!"</span>, subtitle=<span class="st">"Всё работает"</span>, icon=<span class="st">"✦"</span>))
+        screen.section(<span class="st">"Статистика"</span>,
+            <span class="fn">EXMetric</span>(<span class="st">"Статус"</span>, <span class="st">"OK"</span>, color=t.success),
+        )
+        <span class="kw">return</span> screen.as_settings()</pre>
+    </div>
+  </div>
+
+  <!-- Components -->
+  <section class="section reveal" id="components">
+    <div class="section-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Компоненты
+    </div>
+    <h2>Все блоки</h2>
+    <p>Каждый класс — отдельный UI-блок. Все наследуются от <code>_Node</code> и реализуют <code>.build(theme)</code>.</p>
+
+    <div class="comp-list">
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXBanner</div>
+          <div class="comp-desc">Цветной баннер с заголовком, подзаголовком и иконкой. Хорошо смотрится в начале страницы настроек.</div>
+          <div class="comp-params">
+            <span class="param">title: str</span>
+            <span class="param">subtitle?: str</span>
+            <span class="param">color?: str</span>
+            <span class="param">icon?: str</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXMetric</div>
+          <div class="comp-desc">Карточка с крупным значением и подписью. Удобна для отображения статистики, статусов, счётчиков.</div>
+          <div class="comp-params">
+            <span class="param">label: str</span>
+            <span class="param">value: str</span>
+            <span class="param">color?: str</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXActionRow</div>
+          <div class="comp-desc">Кликабельная строка с заголовком, подзаголовком и иконкой. Основной элемент для действий в настройках.</div>
+          <div class="comp-params">
+            <span class="param">title: str</span>
+            <span class="param">subtitle?: str</span>
+            <span class="param">on_click?: callable</span>
+            <span class="param">icon?: str</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXToggle</div>
+          <div class="comp-desc">Switch с текстом и колбэком на изменение. Возвращает bool в on_change.</div>
+          <div class="comp-params">
+            <span class="param">text: str</span>
+            <span class="param">checked?: bool</span>
+            <span class="param">on_change?: callable</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXSection</div>
+          <div class="comp-desc">Группировка компонентов с заголовком секции. Оборачивает дочерние элементы в карточку.</div>
+          <div class="comp-params">
+            <span class="param">title: str</span>
+            <span class="param">*children: _Node</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXCard</div>
+          <div class="comp-desc">Контейнер с фоном, скруглением и рамкой. Оборачивает один дочерний компонент.</div>
+          <div class="comp-params">
+            <span class="param">child: _Node</span>
+            <span class="param">pad?: int</span>
+            <span class="param">color?: str</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXColumn</div>
+          <div class="comp-desc">Вертикальный LinearLayout. Расставляет дочерние элементы с нужным gap и padding.</div>
+          <div class="comp-params">
+            <span class="param">children: list</span>
+            <span class="param">gap?: int</span>
+            <span class="param">pad?: int</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXText</div>
+          <div class="comp-desc">Текстовый блок с настройкой размера, жирности и цвета.</div>
+          <div class="comp-params">
+            <span class="param">text: str</span>
+            <span class="param">sp?: int</span>
+            <span class="param">bold?: bool</span>
+            <span class="param">color?: str</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXDivider</div>
+          <div class="comp-desc">Горизонтальный разделитель. Цвет берётся из темы или передаётся явно.</div>
+          <div class="comp-params">
+            <span class="param">color?: str</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXSpacer</div>
+          <div class="comp-desc">Пустой отступ заданной высоты в dp.</div>
+          <div class="comp-params">
+            <span class="param">h?: int = 8</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-item glass">
+        <div class="comp-dot"></div>
+        <div>
+          <div class="comp-name">EXScroll</div>
+          <div class="comp-desc">ScrollView-обёртка. Используется внутри EXScreen автоматически.</div>
+          <div class="comp-params">
+            <span class="param">child: _Node</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Theme -->
+  <section class="section reveal" id="theme">
+    <div class="section-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M2 12h20"/></svg>
+      Тема
+    </div>
+    <h2>Theme</h2>
+    <p>Объект темы передаётся в EXScreen и используется всеми компонентами. Все параметры опциональны — есть дефолты.</p>
+
+    <div class="theme-grid">
+      <div class="theme-swatch glass">
+        <div class="swatch-color" style="background:#111318"></div>
+        <div class="swatch-name">#111318</div>
+        <div class="swatch-key">bg</div>
+      </div>
+      <div class="theme-swatch glass">
+        <div class="swatch-color" style="background:#1A1D24"></div>
+        <div class="swatch-name">#1A1D24</div>
+        <div class="swatch-key">surface</div>
+      </div>
+      <div class="theme-swatch glass">
+        <div class="swatch-color" style="background:#232735"></div>
+        <div class="swatch-name">#232735</div>
+        <div class="swatch-key">surface2</div>
+      </div>
+      <div class="theme-swatch glass">
+        <div class="swatch-color" style="background:#7C5CFF"></div>
+        <div class="swatch-name">#7C5CFF</div>
+        <div class="swatch-key">accent</div>
+      </div>
+      <div class="theme-swatch glass">
+        <div class="swatch-color" style="background:#3CCB7F"></div>
+        <div class="swatch-name">#3CCB7F</div>
+        <div class="swatch-key">success</div>
+      </div>
+      <div class="theme-swatch glass">
+        <div class="swatch-color" style="background:#FF5C6C"></div>
+        <div class="swatch-name">#FF5C6C</div>
+        <div class="swatch-key">danger</div>
+      </div>
+      <div class="theme-swatch glass">
+        <div class="swatch-color" style="background:#F4F6FA"></div>
+        <div class="swatch-name">#F4F6FA</div>
+        <div class="swatch-key">text</div>
+      </div>
+      <div class="theme-swatch glass">
+        <div class="swatch-color" style="background:#AAB1C0"></div>
+        <div class="swatch-name">#AAB1C0</div>
+        <div class="swatch-key">muted</div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px" class="code-block glass">
+      <pre>t = <span class="fn">Theme</span>(
+    accent=<span class="st">"#7C5CFF"</span>,
+    success=<span class="st">"#3CCB7F"</span>,
+    danger=<span class="st">"#FF5C6C"</span>,
+    radius=<span class="st">18</span>,   <span class="cm"># dp, скругление карточек</span>
+    gap=<span class="st">10</span>,       <span class="cm"># dp, отступ между элементами</span>
+    pad=<span class="st">14</span>,       <span class="cm"># dp, внутренний padding</span>
+)</pre>
+    </div>
+  </section>
+
+  <!-- EXScreen -->
+  <section class="section reveal">
+    <div class="section-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      EXScreen
+    </div>
+    <h2>Сборщик экрана</h2>
+    <p>Главный класс. Собирает список settings-элементов для <code>create_settings()</code>.</p>
+    <div class="code-block glass">
+      <pre>screen = <span class="fn">EXScreen</span>(<span class="st">"Заголовок"</span>, subtitle=<span class="st">"Подзаголовок"</span>, theme=t)
+
+<span class="cm"># Добавить один компонент</span>
+screen.add(<span class="fn">EXBanner</span>(<span class="st">"Привет"</span>, icon=<span class="st">"✦"</span>))
+
+<span class="cm"># Добавить секцию (заголовок + карточка с компонентами)</span>
+screen.section(<span class="st">"Действия"</span>,
+    <span class="fn">EXActionRow</span>(<span class="st">"Кнопка"</span>, on_click=<span class="kw">lambda</span>: ex_bulletin(<span class="st">"Ок!"</span>)),
+    <span class="fn">EXActionRow</span>(<span class="st">"Ещё кнопка"</span>, subtitle=<span class="st">"Описание"</span>),
+)
+
+<span class="cm"># Вернуть в create_settings</span>
+<span class="kw">return</span> screen.as_settings()</pre>
+    </div>
+  </section>
+
+  <!-- Utils -->
+  <section class="section reveal" id="utils">
+    <div class="section-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      Утилиты
+    </div>
+    <h2>Вспомогательные функции</h2>
+    <p>Быстрые обёртки над ExteraGram API — не нужно писать импорты вручную.</p>
+
+    <div class="comp-list">
+      <div class="comp-item glass">
+        <div class="comp-dot" style="background:var(--success);box-shadow:0 0 12px var(--success)"></div>
+        <div>
+          <div class="comp-name">ex_bulletin(text, kind)</div>
+          <div class="comp-desc">Показывает всплывающее уведомление снизу экрана. kind = "info" | "success" | "error"</div>
+          <div class="comp-params"><span class="param">text: str</span><span class="param">kind: str = "info"</span></div>
+        </div>
+      </div>
+      <div class="comp-item glass">
+        <div class="comp-dot" style="background:var(--success);box-shadow:0 0 12px var(--success)"></div>
+        <div>
+          <div class="comp-name">ex_copy(text)</div>
+          <div class="comp-desc">Копирует текст в буфер обмена.</div>
+          <div class="comp-params"><span class="param">text: str</span></div>
+        </div>
+      </div>
+      <div class="comp-item glass">
+        <div class="comp-dot" style="background:var(--success);box-shadow:0 0 12px var(--success)"></div>
+        <div>
+          <div class="comp-name">ex_alert(title, msg, ok, on_ok)</div>
+          <div class="comp-desc">Показывает AlertDialog с кнопкой. on_ok — колбэк при нажатии кнопки.</div>
+          <div class="comp-params"><span class="param">title: str</span><span class="param">msg: str</span><span class="param">ok?: str</span><span class="param">on_ok?: callable</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full example -->
+  <section class="section reveal" id="example">
+    <div class="section-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Полный пример
+    </div>
+    <h2>Демо-плагин</h2>
+    <p>Реальный плагин с использованием всех компонентов библиотеки.</p>
+    <div class="code-block glass">
+      <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
+      <pre><span class="cm"># coding: utf-8</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">from</span> typing <span class="kw">import</span> Any, List
+<span class="kw">from</span> base_plugin <span class="kw">import</span> BasePlugin
+<span class="kw">from</span> excomponents_lib <span class="kw">import</span> (
+    Theme, EXScreen,
+    EXBanner, EXText, EXSpacer, EXDivider,
+    EXSection, EXMetric, EXActionRow, EXToggle,
+    ex_bulletin, ex_copy, ex_alert,
+)
+
+__id__ = <span class="st">"my_plugin"</span>
+__name__ = <span class="st">"My Plugin"</span>
+__app_version__ = <span class="st">">=12.5.1"</span>
+
+
+<span class="kw">class</span> <span class="fn">Plugin</span>(BasePlugin):
+    <span class="kw">def</span> <span class="fn">on_plugin_load</span>(self):
+        self.log(<span class="st">"loaded"</span>)
+
+    <span class="kw">def</span> <span class="fn">create_settings</span>(self) -> List[Any]:
+        t = <span class="fn">Theme</span>(accent=<span class="st">"#7C5CFF"</span>)
+        screen = <span class="fn">EXScreen</span>(<span class="st">"My Plugin"</span>, theme=t)
+
+        screen.add(<span class="fn">EXBanner</span>(<span class="st">"My Plugin"</span>, subtitle=<span class="st">"Всё работает"</span>, icon=<span class="st">"✦"</span>))
+        screen.add(<span class="fn">EXSpacer</span>(8))
+
+        screen.section(<span class="st">"Статус"</span>,
+            <span class="fn">EXMetric</span>(<span class="st">"Версия"</span>, <span class="st">"1.0"</span>, color=t.accent),
+            <span class="fn">EXMetric</span>(<span class="st">"Статус"</span>, <span class="st">"OK"</span>, color=t.success),
+        )
+
+        screen.section(<span class="st">"Действия"</span>,
+            <span class="fn">EXActionRow</span>(<span class="st">"Скопировать ID"</span>, icon=<span class="st">"⎘"</span>,
+                on_click=<span class="kw">lambda</span>: <span class="fn">ex_copy</span>(<span class="st">"my_plugin"</span>)),
+            <span class="fn">EXActionRow</span>(<span class="st">"Уведомление"</span>, icon=<span class="st">"◉"</span>,
+                on_click=<span class="kw">lambda</span>: <span class="fn">ex_bulletin</span>(<span class="st">"Привет!"</span>, <span class="st">"success"</span>)),
+        )
+
+        screen.section(<span class="st">"Настройки"</span>,
+            <span class="fn">EXToggle</span>(<span class="st">"Включить фичу"</span>, checked=<span class="kw">True</span>,
+                on_change=<span class="kw">lambda</span> v: <span class="fn">ex_bulletin</span>(f<span class="st">"фича = {v}"</span>)),
+        )
+
+        <span class="kw">return</span> screen.as_settings()</pre>
+    </div>
+  </section>
+
+  <footer>
+    Сделано с ♥ для <a href="#">ExteraGram Plugins</a> · ExComponents v1.0.0
+  </footer>
+</div>
+
+<script>
+// Theme toggle
+const btn = document.getElementById('themeBtn');
+const html = document.documentElement;
+const saved = localStorage.getItem('theme') || 'light';
+html.setAttribute('data-theme', saved);
+
+btn.addEventListener('click', () => {
+  const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+});
+
+// Copy code
+function copyCode(btn) {
+  const pre = btn.nextElementSibling;
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'Скопировано!';
+    setTimeout(() => btn.textContent = 'Копировать', 2000);
+  });
+}
+
+// Scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
